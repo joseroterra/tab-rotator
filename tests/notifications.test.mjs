@@ -5,6 +5,7 @@ import { createNotifier, statusMessage, notificationPermission } from '../notifi
 function fixture(granted = true, level = 'granted') {
   const created = [], cleared = [], cancelled = [], scheduled = [];
   const api = {
+    runtime: { getURL: path => 'chrome-extension://test/' + path },
     permissions: { contains: async p => { assert.deepEqual(p, notificationPermission); return granted; } },
     notifications: {
       getPermissionLevel: async () => level,
@@ -45,7 +46,7 @@ test('creates a local silent notification and requests dismissal after three sec
   assert.equal(await f.notify(7, 'started', 300), true);
   const { id, options } = f.created[0];
   assert.equal(id, 'tab-rotator-status:7');
-  assert.match(options.iconUrl, /^data:image\/png;base64,/);
+  assert.equal(options.iconUrl, 'chrome-extension://test/icons/icon-128.png');
   assert.equal(options.silent, true);
   assert.equal(options.requireInteraction, false);
   assert.equal(f.scheduled[0].delay, 3000);

@@ -1,20 +1,18 @@
-# Tab Rotator
+<p align="center"><img src="icons/icon-128.png" width="128" height="128" alt="Tab Rotator Midnight mascot"></p>
+
+# Tab Rotator — Midnight Edition
 
 A lightweight, local-first Chromium extension that automatically cycles through selected tabs in a browser window.
 
-**Version 1.2.0 · Manifest V3 · Zero runtime dependencies**
+**Version 1.3.1 · Manifest V3 · Zero runtime dependencies**
 
 Built for dashboards, monitoring screens, and everyday browsing. Rotate tabs without simulating keystrokes or stealing window focus.
 
-## Midnight Edition (v1.3.0 preview)
+## Midnight Edition
 
-Midnight Edition introduces a dark-anime identity and a refined violet-accented interface while keeping the extension lightweight and local-first.
+Midnight introduces a dark-anime identity and a violet-accented interface while keeping the extension lightweight and local-first. The mascot appears in the popup and desktop notifications. Dedicated, closely framed toolbar icons make it easier to recognize the extension when pinned.
 
-> Availability: v1.3.0 is currently distributed as a local test ZIP. The source in this pull request is still v1.2.0; the Midnight runtime files and icons have not yet been synchronized. These features describe the preview package, not an official GitHub release.
-
-### Appearance
-
-In the Midnight preview, open the popup and choose **Appearance**:
+Choose **Appearance** in the popup:
 
 | Theme | Behavior |
 | --- | --- |
@@ -22,22 +20,7 @@ In the Midnight preview, open the popup and choose **Appearance**:
 | Dark | Forces the Midnight dark palette. |
 | Light | Forces the light palette with violet accents. |
 
-The appearance preference is saved locally per browser profile and does not change the rotation settings of individual windows.
-
-### Visual identity
-
-- Silver-haired anime mascot with a dark hoodie and violet rotation motif.
-- Local PNG icons (16, 32, 48 and 128 px) for the browser toolbar and extension manager.
-- Matching mascot in the popup header and desktop notifications.
-- Green Running and amber Paused indicators, with a switch for optional notifications.
-
-The Midnight dark palette uses `#0D1117` for the background, `#161B22` for surfaces and `#7C3AED` for the primary accent.
-
-### Testing the preview
-
-Extract the supplied v1.3.0 ZIP into a permanent directory, replace the existing extension files, then click **Reload** at `brave://extensions`. Confirm that the popup displays v1.3.0 and test System, Dark and Light modes, the shortcut and status notifications.
-
-The visual changes require no additional permissions, remote assets, or runtime dependencies. Real-browser validation is still pending.
+The appearance preference is saved locally per browser profile. Running is green; Paused is amber. The dark palette uses `#0D1117` for the background, `#161B22` for surfaces and `#7C3AED` for the primary accent.
 
 ## Features
 
@@ -46,11 +29,13 @@ The visual changes require no additional permissions, remote assets, or runtime 
 - Start, pause, and resume rotation with a customizable keyboard shortcut.
 - Manage rotations independently in each window and browser profile.
 - Follow the current tab-strip order.
-- Support light and dark system themes.
+- Choose System, Dark or Light appearance; preferences are saved per profile.
 - Display the installed version directly in the popup.
 - Optional silent desktop status notifications.
 
 ## Installation
+
+Use the installable ZIP from [Releases](https://github.com/joseroterra/tab-rotator/releases) when a published release is available. Extract it to a permanent directory and load the inner `tab-rotator` folder. Alternatively, clone the repository as described below. The current v1.3.1 package has passed automated checks and the maintainer approved its visual appearance; full browser validation and the official GitHub release remain pending.
 
 Requires a Chromium-based browser version 120 or later. Designed for Brave on Linux (including NixOS and niri); other Chromium browsers have not been exhaustively tested.
 
@@ -100,7 +85,7 @@ Incognito access is disabled. Chromium may display a browsing-history permission
 ## Limitations
 
 - Rotation must be enabled independently per window.
-- Restarting the browser, reloading/updating the extension, or closing the window stops the rotation. Default interval and inclusion mode are retained.
+- Restarting the browser, reloading/updating the extension, or closing the window stops the rotation. Default interval, inclusion mode and appearance are retained.
 - Browser throttling or system suspension may delay alarms.
 - With fewer than two eligible tabs, rotation skips the current tick.
 - Reopen the popup to refresh its tab list.
@@ -108,7 +93,7 @@ Incognito access is disabled. Chromium may display a browsing-history permission
 
 ## Development
 
-The extension uses native JavaScript, HTML and CSS, with Manifest V3 and no build step.
+The extension uses native JavaScript, HTML and CSS, with Manifest V3 and no runtime build step. Run `python3 scripts/package.py` to generate a versioned installable ZIP and SHA-256 checksum under `dist/`. CI validates the code, tests and package. A matching version tag on main triggers the release workflow.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development and commit conventions, [CHANGELOG.md](CHANGELOG.md) for version history, and [SECURITY.md](SECURITY.md) for reporting security issues.
 

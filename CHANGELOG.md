@@ -6,6 +6,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Automated packaging, checksum generation and tag-triggered GitHub release workflow.
+
+## [1.3.1] - 2026-12-12
+
+### Changed
+
+- Dedicated, closer-framed toolbar icons in 16, 24, 32 and 48 px for better visibility when pinned; full mascot artwork is preserved elsewhere.
+
+## [1.3.0] - 2026-12-12
+
+### Added
+
+- Midnight Edition mascot, local icons and violet-accented appearance.
+- System, Dark and Light appearance settings persisted locally per profile.
+- Distinct Running and Paused status colors and a notifications switch.
+
+### Changed
+
+- Use the local mascot PNG for notification icons.
+
 ## [1.2.0] - 2026-12-12
 
 ### Added

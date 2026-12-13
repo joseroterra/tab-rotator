@@ -13,9 +13,13 @@ Read [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](S
 - `rotation.js`: pure tab-selection and rotation logic.
 - `notifications.js`: optional local status notifications with best-effort dismissal; failures must not affect rotation.
 - `shortcut.js`: read the browser-managed toggle binding and open native shortcut settings.
-- `popup.html`, `popup.js`, `popup.css`: settings UI, status, and installed version.
+- `popup.html`, `popup.js`, `popup.css`: settings UI, Midnight appearance, status, and installed version.
+- `theme.js`: normalize and apply the System, Dark or Light preference.
+- `icons/`: local mascot PNGs and separate optimized toolbar icons; preserve the approved Midnight identity.
 - `tests/`: regression tests using the native Node.js test runner.
-- `.github/workflows/ci.yml`: automated validation.
+- `scripts/package.py`: explicit runtime-file packaging and SHA-256 checksum generation.
+- `.github/workflows/ci.yml`: automated validation and packaging.
+- `.github/workflows/release.yml`: version-tag-driven publication after checks pass.
 
 Keep responsibilities separate. Prefer simple, readable native JavaScript, HTML and CSS; no build step, framework, or runtime dependencies. Use Chromium extension APIs instead of OS-level simulated keystrokes.
 
@@ -27,7 +31,7 @@ Keep responsibilities separate. Prefer simple, readable native JavaScript, HTML 
 - Keep interval validation (30 seconds to 24 hours), pause/resume, and the configurable browser-scoped toggle shortcut. The default is Ctrl+Shift+Y.
 - Keep persistent defaults local and window/tab identifiers session-scoped. Do not automatically resume a previous browser session using stale identifiers.
 - Account for service worker suspension, closed or moved tabs, and fewer than two eligible tabs.
-- Keep the popup accessible, compatible with light/dark themes, and display the version dynamically from the manifest.
+- Keep the popup accessible, preserve the Midnight palette and System/Dark/Light options, and display the version dynamically from the manifest. Theme preference is local to the browser profile. Keep the close-framed toolbar icon distinct from the full mascot artwork.
 
 Target Brave and Chromium 120+; Linux, NixOS and niri are the primary environment. Do not claim compatibility with additional browsers or versions without evidence.
 
@@ -49,7 +53,9 @@ Validate messages and inputs, render untrusted titles with textContent, and pres
    node --check popup.js
    node --check shortcut.js
    node --check notifications.js
+   node --check theme.js
    node --test tests/*.test.mjs
+   python3 scripts/package.py
    ```
 
 4. For runtime changes, verify the manifest and test in a real browser when available: popup, shortcut, two windows, separate profiles, pause/resume, and restart behavior as applicable.
@@ -59,6 +65,6 @@ Use focused branches and prefer pull requests for ongoing changes. Follow Conven
 
 ## Releases and communication
 
-Use Semantic Versioning and Keep a Changelog. Keep the manifest version, changelog, tag and release consistent. Follow CONTRIBUTING.md's release checklist and package only runtime files. Do not bump versions, create tags, publish releases, choose or change a license, or change repository visibility unless authorized by the maintainer.
+Use Semantic Versioning and Keep a Changelog. Keep the manifest version, changelog, tag and release consistent. Follow CONTRIBUTING.md's release checklist and package only runtime files. A version tag on main triggers release publication, so treat pushing a tag as a release action. Never claim that a ZIP, GitHub release or CI run exists without verifying it. Do not bump versions, create tags, publish releases, choose or change a license, or change repository visibility unless authorized by the maintainer.
 
 Write code, comments, UI strings, commit messages, issues and repository documentation in English. Communicate with the maintainer in Brazilian Portuguese unless requested otherwise. Summarize changes, tests, outstanding limitations and decisions requiring approval.

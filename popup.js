@@ -1,3 +1,4 @@
+import { applyTheme } from './theme.js';
 import { getToggleShortcut, openShortcutSettings } from './shortcut.js';
 import { notificationPermission } from './notifications.js';
 const $ = id => document.getElementById(id);
@@ -17,6 +18,7 @@ function syncSelection() {
 function renderStatus() {
   $('status').textContent = config?.enabled ? 'Running' : config ? 'Paused' : 'Stopped';
   $('status').classList.toggle('running', Boolean(config?.enabled));
+  $('status').classList.toggle('paused', Boolean(config && !config.enabled));
   $('start').textContent = config?.enabled ? 'Apply changes' : config ? 'Resume rotation' : 'Start rotation';
   setBusy(false);
 }
@@ -25,6 +27,26 @@ async function send(type, extra = {}) {
   if (!result?.ok) throw new Error(result?.error || 'Unable to contact Tab Rotator.');
   return result.config;
 }
+async function initializeTheme() {
+  try {
+    const { theme } = await chrome.storage.local.get({ theme: 'system' });
+    $('theme').value = applyTheme(document.documentElement, theme);
+    $('theme').disabled = false;
+  } catch { $('theme-notice').textContent = 'Theme preference is unavailable.'; }
+}
+$('theme').addEventListener('change', async () => {
+  const select = $('theme');
+  const previous = document.documentElement.dataset.theme;
+  const theme = applyTheme(document.documentElement, select.value);
+  select.disabled = true;
+  $('theme-notice').textContent = '';
+  try { await chrome.storage.local.set({ theme }); }
+  catch {
+    select.value = applyTheme(document.documentElement, previous);
+    $('theme-notice').textContent = 'Unable to save theme preference.';
+  } finally { select.disabled = false; }
+});
+initializeTheme();
 async function initialize() {
   setBusy(true);
   const current = await chrome.windows.getCurrent();

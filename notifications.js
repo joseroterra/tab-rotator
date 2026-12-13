@@ -1,5 +1,5 @@
 // Local PNG icon; no remote assets.
-const iconUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABHElEQVR42u2awRHCMAwEbdUCTZBCoERSCDRBegmvfExshyCddBn0hDx2LdunmSSnRp2ujzkFqGkccu2/HBl8i4iwwNfYhAW+xihM8GuswgZfSkgir8y4+s1b6C/Qqdf9wiuwwGtKiNfKa0nABM63p8l2gm4hCwn4IdaW2JQD2jfHN3I0ObAHPpTA3i7TdwA+C62t9F54tyTWgndNYg141yTWgHdLYi34MEkcSgCV2iYCFvM+TMBq3ocIWF2REAFP+J9HCcQ26S2GRIY33ULIbXLoDqifAXRnRPuA0SWxt4RKkHlKqI0SVvM+dJizmPfh4zT8Fmq9RI5e0zjkY7yhYezCwizlD0zwH4eYQaJklN4DkeFTqnytshTD5zZv6c+MFmI4td0AAAAASUVORK5CYII=';
+const iconUrl = 'icons/icon-128.png';
 export const notificationPermission = { permissions: ['notifications'] };
 
 export function statusMessage(event, seconds) {
@@ -28,7 +28,7 @@ export function createNotifier(api, { delay = 3000, schedule = setTimeout, cance
       if (await api.notifications.getPermissionLevel() !== 'granted') return false;
       if (timers.has(id)) { cancel(timers.get(id)); timers.delete(id); }
       await api.notifications.create(id, {
-        type: 'basic', iconUrl, ...message, silent: true, requireInteraction: false
+        type: 'basic', iconUrl: api.runtime?.getURL(iconUrl) ?? iconUrl, ...message, silent: true, requireInteraction: false
       });
       timers.set(id, schedule(() => {
         timers.delete(id);

@@ -23,3 +23,19 @@ test('declared runtime entry points exist and shortcut is browser-scoped', () =>
   assert.equal(manifest.commands['toggle-rotation'].suggested_key.default, 'Ctrl+Shift+Y');
   assert.notEqual(manifest.commands['toggle-rotation'].global, true);
 });
+
+test('all declared icons exist and use local PNG files', () => {
+  for (const [icons, prefix, sizes] of [
+    [manifest.icons, 'icon', ['16', '32', '48', '128']],
+    [manifest.action.default_icon, 'toolbar', ['16', '24', '32', '48']]
+  ]) {
+    assert.deepEqual(Object.keys(icons), sizes);
+    for (const [size, icon] of Object.entries(icons)) {
+      assert.equal(icon, 'icons/' + prefix + '-' + size + '.png');
+      const png = readFileSync(new URL('../' + icon, import.meta.url));
+      assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+      assert.equal(png.readUInt32BE(16), Number(size));
+      assert.equal(png.readUInt32BE(20), Number(size));
+    }
+  }
+});
