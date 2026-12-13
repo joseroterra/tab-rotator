@@ -13,6 +13,12 @@
   <p id="notice" role="alert"></p>
   <div class="actions"><button type="submit" id="start">Start rotation</button><button type="button" id="pause" disabled>Pause</button></div>
 </form>
+  <section class="shortcut-settings" aria-labelledby="shortcut-heading">
+    <div class="section"><span id="shortcut-heading" class="heading">Keyboard shortcut</span><button type="button" id="change-shortcut" class="link" disabled>Change</button></div>
+    <output id="shortcut" class="shortcut-key" aria-live="polite">Loading…</output>
+    <p class="shortcut-hint">Start, pause or resume rotation. Managed by your browser.</p>
+    <p id="shortcut-notice" role="alert"></p>
+  </section>
 <footer>Local only · No page content access<span id="version" class="version"></span></footer>
 <script src="popup.js" type="module"></script>
 </body></html>
