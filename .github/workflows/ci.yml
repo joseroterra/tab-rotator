@@ -31,6 +31,7 @@ jobs:
           node --check notifications.js
           node --check theme.js
           node --check countdown.js
+          node --check auto-scroll.js
       - name: Run regression tests
         run: node --test tests/*.test.mjs
       - name: Package extension

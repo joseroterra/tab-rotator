@@ -10,6 +10,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Automated packaging, checksum generation and tag-triggered GitHub release workflow.
 
+## [1.5.0] - Unreleased
+
+### Added
+
+- Optional per-window Auto Scroll with three speeds and automatic reversal at vertical boundaries.
+- Explicit site authorization, revocation, and fail-closed scrolling leases.
+- Tests covering optional permissions, tab isolation, scroll direction and stopping.
+
 ## [1.4.0] - 2026-12-12
 
 ### Added

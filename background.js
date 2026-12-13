@@ -1,3 +1,4 @@
+import { normalizeScrollSpeed, scrollAuthorization, refreshWindowScroll, stopWindowScroll } from './auto-scroll.js';
 import { eligibleTabs, nextTab } from './rotation.js';
 import { createNotifier } from './notifications.js';
 const notify = createNotifier(chrome);
@@ -32,6 +33,7 @@ async function handle(message) {
     const config = await read(id);
     if (config) await write(id, { ...config, enabled: false });
     await chrome.alarms.clear(key(id));
+    if (config?.autoScroll) await stopWindowScroll(chrome, id);
     if (config?.enabled) await notify(id, 'paused');
     return await read(id);
   }
@@ -43,7 +45,8 @@ async function handle(message) {
   const tabs = await chrome.tabs.query({ windowId: id });
   const requested = new Set(Array.isArray(message.tabIds) ? message.tabIds : []);
   const config = { enabled: true, seconds, allTabs: message.allTabs === true,
-    tabIds: tabs.filter(tab => requested.has(tab.id)).map(tab => tab.id) };
+    tabIds: tabs.filter(tab => requested.has(tab.id)).map(tab => tab.id),
+    autoScroll: message.autoScroll === true, scrollSpeed: normalizeScrollSpeed(message.scrollSpeed) };
   if (eligibleTabs(tabs, config).length < 2) throw new Error('Select at least two tabs.');
   const previous = await read(id);
   await write(id, config);
@@ -53,11 +56,18 @@ async function handle(message) {
     throw error;
   }
   await chrome.storage.local.set({ seconds, allTabs: config.allTabs }).catch(error => console.error('Tab Rotator preferences:', error));
+  if (previous?.autoScroll) await stopWindowScroll(chrome, id);
+  if (config.autoScroll) await refreshWindowScroll(chrome, id, read);
   await notify(id, previous?.enabled ? 'updated' : previous ? 'resumed' : 'started', seconds);
   return config;
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  if (sender.id !== chrome.runtime.id || !message || !['get','start','pause'].includes(message.type)) return false;
+  if (sender.id !== chrome.runtime.id || !message) return false;
+  if (message.type === 'scroll-check') {
+    scrollAuthorization(chrome, sender, message.windowId, read).then(speed => respond({ speed }), () => respond({ speed: null }));
+    return true;
+  }
+  if (sender.tab || !['get','start','pause'].includes(message.type)) return false;
   serial(() => handle(message)).then(config => respond({ ok: true, config }),
     error => respond({ ok: false, error: error.message || String(error) }));
   return true;
@@ -77,7 +87,7 @@ chrome.commands.onCommand.addListener((command, tab) => {
     }
     if (config) {
       await handle({ type: 'start', windowId: id, seconds: config.seconds,
-        allTabs: config.allTabs, tabIds: config.tabIds });
+        allTabs: config.allTabs, tabIds: config.tabIds, autoScroll: config.autoScroll, scrollSpeed: config.scrollSpeed });
       return;
     }
     // First use mirrors the popup's initial selection: all current tabs.
@@ -101,7 +111,33 @@ chrome.alarms.onAlarm.addListener(alarm => {
       // Activating a tab does not focus its parent window.
       // Verify again that a moved tab still belongs to the chosen window.
       const target = await chrome.tabs.get(next).catch(() => null);
-      if (target?.windowId === id) await chrome.tabs.update(next, { active: true });
+      if (target?.windowId === id) {
+        if (config.autoScroll) await stopWindowScroll(chrome, id);
+        await chrome.tabs.update(next, { active: true });
+      }
+    }
+  });
+});
+// React to manual tab changes and navigations, not only alarm rotations.
+chrome.tabs.onActivated.addListener(({ windowId }) => {
+  serial(() => refreshWindowScroll(chrome, windowId, read));
+});
+chrome.tabs.onUpdated.addListener((_id, change, tab) => {
+  if (change.status === 'complete' && tab.active) serial(() => refreshWindowScroll(chrome, tab.windowId, read));
+});
+chrome.tabs.onAttached.addListener((_id, { newWindowId }) => {
+  serial(() => refreshWindowScroll(chrome, newWindowId, read));
+});
+chrome.windows.onFocusChanged.addListener(id => {
+  if (id >= 0) serial(() => refreshWindowScroll(chrome, id, read));
+});
+chrome.permissions.onAdded.addListener(() => {
+  serial(async () => {
+    const stored = await chrome.storage.session.get(null);
+    for (const [name, config] of Object.entries(stored)) {
+      if (name.startsWith(prefix) && config.enabled && config.autoScroll) {
+        await refreshWindowScroll(chrome, Number(name.slice(prefix.length)), read);
+      }
     }
   });
 });
@@ -119,5 +155,6 @@ serial(async () => {
     const id = Number(name.slice(prefix.length));
     try { await chrome.windows.get(id); } catch { await remove(id); continue; }
     if (!alarms.some(alarm => alarm.name === name)) await schedule(id, config.seconds);
+    if (config.autoScroll) await refreshWindowScroll(chrome, id, read);
   }
 });

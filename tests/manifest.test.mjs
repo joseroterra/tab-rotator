@@ -10,9 +10,10 @@ test('uses Manifest V3 and a semantic version', () => {
 });
 test('keeps permissions at the documented baseline', () => {
   assert.deepEqual([...manifest.permissions].sort(), ['alarms', 'storage', 'tabs']);
-  assert.deepEqual(manifest.optional_permissions, ['notifications']);
+  assert.deepEqual(manifest.optional_permissions, ['notifications', 'scripting']);
+  assert.deepEqual(manifest.optional_host_permissions, ['http://*/*', 'https://*/*']);
   assert.equal(manifest.incognito, 'not_allowed');
-  for (const field of ['host_permissions', 'optional_host_permissions', 'content_scripts', 'externally_connectable']) {
+  for (const field of ['host_permissions', 'content_scripts', 'externally_connectable']) {
     assert.equal(manifest[field], undefined, field);
   }
 });
