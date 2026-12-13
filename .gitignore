@@ -1,0 +1,12 @@
+# Local files
+.DS_Store
+*.swp
+.idea/
+.vscode/
+.env
+.env.*
+# Generated artifacts
+dist/
+coverage/
+node_modules/
+*.zip
