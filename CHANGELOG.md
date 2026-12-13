@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 
 - Repository documentation, security policy, contribution guidelines, and automated unit tests.
+- Current keyboard shortcut in the popup, with a direct link to native browser shortcut settings.
 
 ## [1.1.1] - 2026-12-12
 
