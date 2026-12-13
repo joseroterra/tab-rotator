@@ -11,6 +11,7 @@ Read [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](S
 - `manifest.json`: Manifest V3, permissions, extension entry points, and browser-scoped shortcut.
 - `background.js`: service worker, alarm scheduling, per-window session state, message handling, and shortcut lifecycle.
 - `rotation.js`: pure tab-selection and rotation logic.
+- `shortcut.js`: read the browser-managed toggle binding and open native shortcut settings.
 - `popup.html`, `popup.js`, `popup.css`: settings UI, status, and installed version.
 - `tests/`: regression tests using the native Node.js test runner.
 - `.github/workflows/ci.yml`: automated validation.
