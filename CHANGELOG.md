@@ -8,7 +8,40 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- Automated packaging, checksum generation and tag-triggered GitHub release workflow.
+
+## [1.4.0] - 2026-12-12
+
+### Added
+
+- Live per-window countdown synchronized with the browser's scheduled rotation alarm, displayed next to Rotation interval.
+- Countdown state and formatting regression tests.
+
+## [1.3.1] - 2026-12-12
+
+### Changed
+
+- Dedicated, closer-framed toolbar icons in 16, 24, 32 and 48 px for better visibility when pinned; full mascot artwork is preserved elsewhere.
+
+## [1.3.0] - 2026-12-12
+
+### Added
+
+- Midnight Edition mascot, local icons and violet-accented appearance.
+- System, Dark and Light appearance settings persisted locally per profile.
+- Distinct Running and Paused status colors and a notifications switch.
+
+### Changed
+
+- Use the local mascot PNG for notification icons.
+
+## [1.2.0] - 2026-12-12
+
+### Added
+
 - Repository documentation, security policy, contribution guidelines, and automated unit tests.
+- Current keyboard shortcut in the popup, with a direct link to native browser shortcut settings.
+- Optional silent desktop notifications for rotation status and shortcut failures.
 
 ## [1.1.1] - 2026-12-12
 

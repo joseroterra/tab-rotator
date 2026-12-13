@@ -1,11 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="system">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tab Rotator</title><link rel="stylesheet" href="popup.css"></head>
 <body>
-<header><h1>Tab Rotator</h1><span id="status" role="status">Loading…</span></header>
+<header><img class="mascot" src="icons/icon-128.png" width="42" height="42" alt=""><div class="brand"><h1>Tab Rotator</h1><p>Midnight Edition</p></div><span id="status" role="status">Loading…</span></header>
 <p class="hint">Settings apply only to this browser window.</p>
 <form id="settings">
-  <label for="interval" class="heading">Rotation interval</label>
+  <div class="section interval-heading">
+    <label for="interval" class="heading">Rotation interval</label>
+    <span id="countdown" class="countdown" role="timer" aria-label="Time until next scheduled rotation" title="Time until next scheduled rotation">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span id="countdown-value">--:--</span>
+    </span>
+  </div>
   <div class="interval"><input type="number" id="interval" min="0.5" max="1440" step="any" required value="5"><select id="unit" aria-label="Interval unit"><option value="60">Minutes</option><option value="1">Seconds</option></select></div>
   <div class="section"><span class="heading">Tabs</span><button type="button" id="toggle" class="link">Deselect all</button></div>
   <label class="option"><input type="checkbox" id="all"> Include all tabs, including new tabs</label>
@@ -13,6 +19,22 @@
   <p id="notice" role="alert"></p>
   <div class="actions"><button type="submit" id="start">Start rotation</button><button type="button" id="pause" disabled>Pause</button></div>
 </form>
+  <section class="shortcut-settings" aria-labelledby="shortcut-heading">
+    <div class="section"><span id="shortcut-heading" class="heading">Keyboard shortcut</span><button type="button" id="change-shortcut" class="link" disabled>Change</button></div>
+    <output id="shortcut" class="shortcut-key" aria-live="polite">Loading…</output>
+    <p class="shortcut-hint">Start, pause or resume rotation. Managed by your browser.</p>
+    <p id="shortcut-notice" role="alert"></p>
+  </section>
+  <section class="shortcut-settings" aria-labelledby="notifications-heading">
+    <label id="notifications-heading" class="option"><input type="checkbox" id="notifications" class="switch" role="switch" disabled> Show status notifications</label>
+    <p class="shortcut-hint">Desktop feedback for start, pause, resume and settings changes. Applies to this browser profile.</p>
+    <p id="notifications-notice" role="alert"></p>
+  </section>
+  <section class="shortcut-settings" aria-labelledby="appearance-heading">
+    <div class="section"><label id="appearance-heading" class="heading" for="theme">Appearance</label><select id="theme" disabled><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select></div>
+    <p class="shortcut-hint">Theme preference applies to this browser profile.</p>
+    <p id="theme-notice" role="alert"></p>
+  </section>
 <footer>Local only · No page content access<span id="version" class="version"></span></footer>
 <script src="popup.js" type="module"></script>
 </body></html>

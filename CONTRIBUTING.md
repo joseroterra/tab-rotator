@@ -9,6 +9,11 @@ node --test tests/*.test.mjs
 node --check background.js
 node --check rotation.js
 node --check popup.js
+node --check shortcut.js
+node --check notifications.js
+node --check theme.js
+node --check countdown.js
+python3 scripts/package.py
 ```
 
 Load the repository as an unpacked extension in a Chromium-based browser for integration testing.
@@ -49,8 +54,9 @@ Use focused branches such as `feat/per-tab-intervals` and `fix/shortcut-toggle`.
 ## Release checklist
 
 - Run syntax checks and unit tests.
-- Test the popup, shortcut, and two independent windows in a real browser.
+- Test the popup, shortcut, notifications (granted and denied), appearance modes, countdown synchronization, pinned toolbar icon, and two independent windows in a real browser.
 - Verify permissions and review for new network communication.
 - Update the manifest version according to SemVer and document changes in CHANGELOG.md.
-- Package only extension runtime files in the installable ZIP.
-- Create a matching Git tag and release after validation.
+- Run `python3 scripts/package.py` (Python 3.9+); verify the installable ZIP and SHA-256 checksum in `dist/`.
+- After review, merge into main and push a matching annotated `vMAJOR.MINOR.PATCH` tag only with maintainer authorization. The release workflow checks the tag against the manifest, validates the code and packages the runtime before creating a GitHub release.
+- Verify the workflow and download assets. Do not assume a release was published just because a tag was created.

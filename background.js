@@ -1,4 +1,6 @@
 import { eligibleTabs, nextTab } from './rotation.js';
+import { createNotifier } from './notifications.js';
+const notify = createNotifier(chrome);
 const prefix = 'rotation:';
 const key = id => `${prefix}${id}`;
 let pending = Promise.resolve();
@@ -30,6 +32,7 @@ async function handle(message) {
     const config = await read(id);
     if (config) await write(id, { ...config, enabled: false });
     await chrome.alarms.clear(key(id));
+    if (config?.enabled) await notify(id, 'paused');
     return await read(id);
   }
   if (message.type !== 'start') throw new Error('Unknown command.');
@@ -49,7 +52,8 @@ async function handle(message) {
     if (previous) await write(id, previous); else await remove(id);
     throw error;
   }
-  await chrome.storage.local.set({ seconds, allTabs: config.allTabs });
+  await chrome.storage.local.set({ seconds, allTabs: config.allTabs }).catch(error => console.error('Tab Rotator preferences:', error));
+  await notify(id, previous?.enabled ? 'updated' : previous ? 'resumed' : 'started', seconds);
   return config;
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
@@ -81,7 +85,7 @@ chrome.commands.onCommand.addListener((command, tab) => {
     const tabs = await chrome.tabs.query({ windowId: id });
     await handle({ type: 'start', windowId: id, seconds: preferences.seconds,
       allTabs: preferences.allTabs, tabIds: tabs.map(tab => tab.id) });
-  });
+  }).catch(() => notify(id, 'failed'));
 });
 chrome.alarms.onAlarm.addListener(alarm => {
   if (!alarm.name.startsWith(prefix)) return;
