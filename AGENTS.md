@@ -1,0 +1,60 @@
+# Agent instructions
+
+## Project and source of truth
+
+Tab Rotator is a lightweight, local-first Chromium extension for automatic tab rotation, particularly for dashboards and monitoring screens. The canonical source is this repository (`joseroterra/tab-rotator`). Work from the current branch and inspect existing files and relevant issues before changing anything. Do not reconstruct code from old chat messages or ZIP archives.
+
+Read [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md), and `manifest.json` before making relevant changes. The manifest is the authoritative installed version. GitHub issues track planned work; the changelog records shipped changes. Do not assume proposed features or releases already exist.
+
+## Architecture
+
+- `manifest.json`: Manifest V3, permissions, extension entry points, and browser-scoped shortcut.
+- `background.js`: service worker, alarm scheduling, per-window session state, message handling, and shortcut lifecycle.
+- `rotation.js`: pure tab-selection and rotation logic.
+- `popup.html`, `popup.js`, `popup.css`: settings UI, status, and installed version.
+- `tests/`: regression tests using the native Node.js test runner.
+- `.github/workflows/ci.yml`: automated validation.
+
+Keep responsibilities separate. Prefer simple, readable native JavaScript, HTML and CSS; no build step, framework, or runtime dependencies. Use Chromium extension APIs instead of OS-level simulated keystrokes.
+
+## Behavioral invariants
+
+- Rotation is opt-in and independent per browser window and profile.
+- Do not steal window focus when activating a tab. Never rotate a tab in an unintended window.
+- Support selected tabs and optional inclusion of newly opened tabs; respect tab-strip order.
+- Keep interval validation (30 seconds to 24 hours), pause/resume, and the configurable browser-scoped toggle shortcut. The default is Ctrl+Shift+Y.
+- Keep persistent defaults local and window/tab identifiers session-scoped. Do not automatically resume a previous browser session using stale identifiers.
+- Account for service worker suspension, closed or moved tabs, and fewer than two eligible tabs.
+- Keep the popup accessible, compatible with light/dark themes, and display the version dynamically from the manifest.
+
+Target Brave and Chromium 120+; Linux, NixOS and niri are the primary environment. Do not claim compatibility with additional browsers or versions without evidence.
+
+## Security and privacy
+
+Follow SECURITY.md and least privilege. The baseline permissions are `alarms`, `storage`, and `tabs`; the latter exposes tab metadata and must be used only as needed. No host permissions, content scripts, incognito access, telemetry, remote code, external network requests or page-content access. Do not read or store URLs, cookies, or credentials. Do not introduce new permissions or relax these constraints without explicit maintainer approval and a documented rationale.
+
+Validate messages and inputs, render untrusted titles with textContent, and preserve isolation and serialized state changes. Never commit secrets or personal browser data. Keep GitHub Actions permissions minimal and third-party actions pinned to immutable commit SHAs.
+
+## Workflow and validation
+
+1. Inspect current code, documentation, tests, and relevant issues; make the smallest coherent change.
+2. Add or update regression tests for changed behavior. Preserve unrelated changes.
+3. Run the following commands with Node.js 22 or newer:
+
+   ```bash
+   node --check background.js
+   node --check rotation.js
+   node --check popup.js
+   node --test tests/*.test.mjs
+   ```
+
+4. For runtime changes, verify the manifest and test in a real browser when available: popup, shortcut, two windows, separate profiles, pause/resume, and restart behavior as applicable.
+5. Review the diff for security, update relevant documentation and the Unreleased changelog for user-visible changes, and report actual validation results. If a test cannot be run, state that explicitly. Never report an unverified CI run or browser test as passed.
+
+Use focused branches and prefer pull requests for ongoing changes. Follow Conventional Commits with concise imperative English descriptions (e.g. `fix(rotation): handle closed tabs`). Do not rewrite history, force-push, merge a PR, or bypass protections without explicit authorization.
+
+## Releases and communication
+
+Use Semantic Versioning and Keep a Changelog. Keep the manifest version, changelog, tag and release consistent. Follow CONTRIBUTING.md's release checklist and package only runtime files. Do not bump versions, create tags, publish releases, choose or change a license, or change repository visibility unless authorized by the maintainer.
+
+Write code, comments, UI strings, commit messages, issues and repository documentation in English. Communicate with the maintainer in Brazilian Portuguese unless requested otherwise. Summarize changes, tests, outstanding limitations and decisions requiring approval.
