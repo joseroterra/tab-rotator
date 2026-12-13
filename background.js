@@ -1,5 +1,5 @@
 import { normalizeScrollSpeed, scrollAuthorization, refreshWindowScroll, stopWindowScroll } from './auto-scroll.js';
-import { eligibleTabs, nextTab } from './rotation.js';
+import { initialTab, nextTab } from './rotation.js';
 import { createNotifier } from './notifications.js';
 const notify = createNotifier(chrome);
 const prefix = 'rotation:';
@@ -47,16 +47,28 @@ async function handle(message) {
   const config = { enabled: true, seconds, allTabs: message.allTabs === true,
     tabIds: tabs.filter(tab => requested.has(tab.id)).map(tab => tab.id),
     autoScroll: message.autoScroll === true, scrollSpeed: normalizeScrollSpeed(message.scrollSpeed) };
-  if (eligibleTabs(tabs, config).length < 2) throw new Error('Select at least two tabs.');
   const previous = await read(id);
-  await write(id, config);
-  try { await schedule(id, seconds); }
-  catch (error) {
-    if (previous) await write(id, previous); else await remove(id);
+  const first = initialTab(tabs, config, Boolean(previous));
+  if (first === null) throw new Error('Select at least two tabs.');
+  // Stop the old scroller before activating the chosen tab. Do not change
+  // the window focus or start a new countdown until activation succeeds.
+  if (previous?.autoScroll) await stopWindowScroll(chrome, id);
+  let written = false;
+  try {
+    const target = await chrome.tabs.get(first);
+    if (target.windowId !== id) throw new Error('The selected tab moved to another window.');
+    if (!target.active) await chrome.tabs.update(first, { active: true });
+    await write(id, config);
+    written = true;
+    await schedule(id, seconds);
+  } catch (error) {
+    if (written) {
+      if (previous) await write(id, previous); else await remove(id);
+    }
+    if (previous?.enabled && previous.autoScroll) await refreshWindowScroll(chrome, id, read);
     throw error;
   }
   await chrome.storage.local.set({ seconds, allTabs: config.allTabs }).catch(error => console.error('Tab Rotator preferences:', error));
-  if (previous?.autoScroll) await stopWindowScroll(chrome, id);
   if (config.autoScroll) await refreshWindowScroll(chrome, id, read);
   await notify(id, previous?.enabled ? 'updated' : previous ? 'resumed' : 'started', seconds);
   return config;

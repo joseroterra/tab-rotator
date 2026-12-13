@@ -29,7 +29,7 @@ Keep responsibilities separate. Prefer simple, readable native JavaScript, HTML 
 
 - Rotation is opt-in and independent per browser window and profile.
 - Do not steal window focus when activating a tab. Never rotate a tab in an unintended window.
-- Support selected tabs and optional inclusion of newly opened tabs; respect tab-strip order.
+- Support selected tabs and optional inclusion of newly opened tabs; respect tab-strip order. Fresh starts activate the leftmost eligible tab. Apply and resume preserve the active eligible tab or fall back to the leftmost eligible tab. Pause does not activate a tab; schedule a new interval after initial activation.
 - Keep interval validation (30 seconds to 24 hours), pause/resume, and the configurable browser-scoped toggle shortcut. The default is Ctrl+Shift+Y.
 - Keep persistent defaults local and window/tab identifiers session-scoped. Do not automatically resume a previous browser session using stale identifiers.
 - Auto Scroll is off by default and scoped to the active eligible tab in a configured window. Stop on pause, hidden page or expired authorization; never scroll on an ungranted site. Grants are profile-wide; speed and enable state are window-local.

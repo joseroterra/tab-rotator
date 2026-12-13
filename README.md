@@ -64,7 +64,7 @@ Install the extension in each browser profile where you want to use it. Keep the
 
 The popup displays the currently assigned shortcut (or Not assigned). Click **Change** to open the browser's native shortcut settings. You can also customize the shortcut at `brave://extensions/shortcuts` (Chrome: `chrome://extensions/shortcuts`). It is browser-scoped by default, not a global OS shortcut. If the key combination conflicts with another binding, choose an available one.
 
-On first shortcut use, all currently open tabs are selected using the saved default interval and inclusion mode (five minutes by default). Subsequent toggles retain the window's selection and interval. Applying settings or resuming starts a new interval.
+On first shortcut use, all currently open tabs are selected using the saved default interval and inclusion mode (five minutes by default). Subsequent toggles retain the window's selection and interval. A fresh start (including first shortcut use) immediately activates the leftmost selected tab. Applying changes or resuming preserves the active tab if it is still eligible; otherwise it activates the leftmost selected tab. Pausing never changes the active tab. The new countdown starts after the chosen tab is activated, and Auto Scroll follows that tab when enabled.
 
 ## Rotation countdown
 
