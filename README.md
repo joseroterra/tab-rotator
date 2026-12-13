@@ -6,6 +6,39 @@ A lightweight, local-first Chromium extension that automatically cycles through 
 
 Built for dashboards, monitoring screens, and everyday browsing. Rotate tabs without simulating keystrokes or stealing window focus.
 
+## Midnight Edition (v1.3.0 preview)
+
+Midnight Edition introduces a dark-anime identity and a refined violet-accented interface while keeping the extension lightweight and local-first.
+
+> Availability: v1.3.0 is currently distributed as a local test ZIP. The source in this pull request is still v1.2.0; the Midnight runtime files and icons have not yet been synchronized. These features describe the preview package, not an official GitHub release.
+
+### Appearance
+
+In the Midnight preview, open the popup and choose **Appearance**:
+
+| Theme | Behavior |
+| --- | --- |
+| System (default) | Follows the operating system's color scheme. |
+| Dark | Forces the Midnight dark palette. |
+| Light | Forces the light palette with violet accents. |
+
+The appearance preference is saved locally per browser profile and does not change the rotation settings of individual windows.
+
+### Visual identity
+
+- Silver-haired anime mascot with a dark hoodie and violet rotation motif.
+- Local PNG icons (16, 32, 48 and 128 px) for the browser toolbar and extension manager.
+- Matching mascot in the popup header and desktop notifications.
+- Green Running and amber Paused indicators, with a switch for optional notifications.
+
+The Midnight dark palette uses `#0D1117` for the background, `#161B22` for surfaces and `#7C3AED` for the primary accent.
+
+### Testing the preview
+
+Extract the supplied v1.3.0 ZIP into a permanent directory, replace the existing extension files, then click **Reload** at `brave://extensions`. Confirm that the popup displays v1.3.0 and test System, Dark and Light modes, the shortcut and status notifications.
+
+The visual changes require no additional permissions, remote assets, or runtime dependencies. Real-browser validation is still pending.
+
 ## Features
 
 - Set a rotation interval from 30 seconds to 24 hours.
@@ -60,7 +93,6 @@ Tab Rotator does not intentionally send data to external services, inject conten
 | `alarms` | Schedule rotations using Chromium's alarm API. |
 | `storage` | Save preferences locally and keep window-specific state in session storage. |
 | `tabs` | Read tab titles for selection. This permission also exposes URL metadata, though the extension does not read or store URLs. |
-
 | `notifications` (optional) | Display local status messages; requested only when enabled. |
 
 Incognito access is disabled. Chromium may display a browsing-history permission warning for `tabs`.
