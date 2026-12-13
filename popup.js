@@ -1,3 +1,4 @@
+import { getToggleShortcut, openShortcutSettings } from './shortcut.js';
 const $ = id => document.getElementById(id);
 $('version').textContent = `v${chrome.runtime.getManifest().version}`;
 let windowId, tabs = [], config = null;
@@ -27,6 +28,9 @@ async function initialize() {
   setBusy(true);
   const current = await chrome.windows.getCurrent();
   windowId = current.id;
+  $('change-shortcut').disabled = false;
+  try { $('shortcut').textContent = (await getToggleShortcut(chrome.commands)) || 'Not assigned'; }
+  catch { $('shortcut').textContent = 'Unavailable'; }
   tabs = (await chrome.tabs.query({ windowId })).sort((a,b) => a.index - b.index);
   config = await send('get');
   const preferences = await chrome.storage.local.get({ seconds: 300, allTabs: false });
@@ -74,5 +78,12 @@ $('pause').addEventListener('click', async () => {
   try { config = await send('pause'); }
   catch (error) { $('notice').textContent = error.message; }
   finally { renderStatus(); }
+});
+$('change-shortcut').addEventListener('click', async () => {
+  $('shortcut-notice').textContent = '';
+  $('change-shortcut').disabled = true;
+  try { await openShortcutSettings(chrome.tabs, windowId); }
+  catch { $('shortcut-notice').textContent = 'Open your browser extension shortcut settings manually.'; }
+  finally { $('change-shortcut').disabled = false; }
 });
 initialize().catch(error => { $('status').textContent = 'Unavailable'; $('notice').textContent = error.message; setBusy(true); });
