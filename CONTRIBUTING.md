@@ -13,6 +13,7 @@ node --check shortcut.js
 node --check notifications.js
 node --check theme.js
 node --check countdown.js
+node --check auto-scroll.js
 python3 scripts/package.py
 ```
 
@@ -55,6 +56,8 @@ Use focused branches such as `feat/per-tab-intervals` and `fix/shortcut-toggle`.
 
 - Run syntax checks and unit tests.
 - Test the popup, shortcut, notifications (granted and denied), appearance modes, countdown synchronization, pinned toolbar icon, and two independent windows in a real browser.
+- Test Auto Scroll on authorized and denied sites, direction reversal, speed, pause/resume, tab switches, revocation, navigation and dashboard scroll containers.
+- Test starting from an excluded tab, starting from a later selected tab, applying changes and resuming with eligible and excluded active tabs; verify countdown starts after activation.
 - Verify permissions and review for new network communication.
 - Update the manifest version according to SemVer and document changes in CHANGELOG.md.
 - Run `python3 scripts/package.py` (Python 3.9+); verify the installable ZIP and SHA-256 checksum in `dist/`.

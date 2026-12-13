@@ -10,6 +10,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Automated packaging, checksum generation and tag-triggered GitHub release workflow.
 
+## [1.5.0] - Unreleased
+
+### Added
+
+- Optional per-window Auto Scroll with three speeds and automatic reversal at vertical boundaries.
+- Explicit site authorization, revocation, and fail-closed scrolling leases.
+- Tests covering optional permissions, tab isolation, scroll direction and stopping.
+
+### Changed
+
+- Fresh starts immediately activate the leftmost selected tab. Apply and resume retain the active eligible tab or fall back to the leftmost selected tab; the countdown begins after activation.
+
 ## [1.4.0] - 2026-12-12
 
 ### Added

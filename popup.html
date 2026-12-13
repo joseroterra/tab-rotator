@@ -16,6 +16,18 @@
   <div class="section"><span class="heading">Tabs</span><button type="button" id="toggle" class="link">Deselect all</button></div>
   <label class="option"><input type="checkbox" id="all"> Include all tabs, including new tabs</label>
   <div id="tabs" aria-label="Tabs in this window"></div>
+  <section class="shortcut-settings" aria-label="Auto Scroll">
+    <div class="section"><label class="heading" for="auto-scroll">Auto Scroll</label><input type="checkbox" id="auto-scroll" class="switch" role="switch"></div>
+    <div id="scroll-options" hidden>
+      <p class="shortcut-hint">Scroll down and up automatically on authorized sites.</p>
+      <div class="section scroll-speed"><label for="scroll-speed">Scroll speed</label><select id="scroll-speed"><option value="slow">Slow</option><option value="medium">Medium</option><option value="fast">Fast</option></select></div>
+      <p class="shortcut-hint" id="scroll-sites"></p>
+      <button type="button" id="authorize-scroll" class="link" disabled>Authorize selected sites</button>
+      <p class="shortcut-hint">Site access applies to this browser profile. New sites need separate authorization. Apply changes to activate.</p>
+    </div>
+    <button type="button" id="revoke-scroll" class="link" disabled>Revoke Auto Scroll access</button>
+    <p id="scroll-notice" class="shortcut-hint" role="status"></p>
+  </section>
   <p id="notice" role="alert"></p>
   <div class="actions"><button type="submit" id="start">Start rotation</button><button type="button" id="pause" disabled>Pause</button></div>
 </form>
@@ -35,6 +47,6 @@
     <p class="shortcut-hint">Theme preference applies to this browser profile.</p>
     <p id="theme-notice" role="alert"></p>
   </section>
-<footer>Local only · No page content access<span id="version" class="version"></span></footer>
+<footer>Local only · Optional site access<span id="version" class="version"></span></footer>
 <script src="popup.js" type="module"></script>
 </body></html>

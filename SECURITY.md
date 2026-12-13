@@ -13,8 +13,9 @@ Include affected versions, browser and operating system, reproduction steps, and
 ## Security principles
 
 - Minimize extension permissions; justify any new permission in the README and pull request.
-- No telemetry, external network communication, remote code, or page-content access.
-- No content scripts, host permissions, or incognito access by default.
+- No telemetry, external network communication, remote code, or extraction of page text, forms, cookies or credentials.
+- Optional Auto Scroll uses packaged isolated-world top-frame code to inspect only scrolling geometry and scroll positions. Scheme/hostname patterns are derived from tab URLs in memory; never persist or transmit full URLs.
+- No registered content scripts, required host permissions, or incognito access. Optional scripting and HTTP(S) site access require explicit user authorization. Request only displayed exact hosts; revocation and short leases stop scrolling.
 - Treat tab titles and runtime messages as untrusted input.
 - Preserve isolation between windows and profiles.
 - Keep runtime dependencies at zero.

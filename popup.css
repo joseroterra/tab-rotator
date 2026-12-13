@@ -67,3 +67,8 @@ footer .version { display: block; margin-top: 4px; font-size: 11px; font-variant
 .countdown { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .countdown.running { color: var(--link); }
 .countdown.paused { color: var(--paused); }
+
+.scroll-speed { margin: 8px 0 4px; }
+#scroll-sites { overflow-wrap: anywhere; max-height: 60px; overflow: auto; }
+#scroll-notice:empty { display: none; }
+[hidden] { display: none !important; }
