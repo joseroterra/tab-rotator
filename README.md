@@ -2,7 +2,7 @@
 
 A lightweight, local-first Chromium extension that automatically cycles through selected tabs in a browser window.
 
-**Version 1.1.1 · Manifest V3 · Zero runtime dependencies**
+**Version 1.2.0 · Manifest V3 · Zero runtime dependencies**
 
 Built for dashboards, monitoring screens, and everyday browsing. Rotate tabs without simulating keystrokes or stealing window focus.
 
@@ -15,6 +15,7 @@ Built for dashboards, monitoring screens, and everyday browsing. Rotate tabs wit
 - Follow the current tab-strip order.
 - Support light and dark system themes.
 - Display the installed version directly in the popup.
+- Optional silent desktop status notifications.
 
 ## Installation
 
@@ -46,6 +47,10 @@ The popup displays the currently assigned shortcut (or Not assigned). Click **Ch
 
 On first shortcut use, all currently open tabs are selected using the saved default interval and inclusion mode (five minutes by default). Subsequent toggles retain the window's selection and interval. Applying settings or resuming starts a new interval.
 
+## Status notifications
+
+Enable **Show status notifications** in the popup and approve the optional browser permission. This applies to the current profile, not just the window. Notifications confirm successful starts, pauses, resumes and settings changes, and report shortcut failures. No alerts are sent on routine tab switches. The extension requests dismissal after about three seconds; display and timing depend on the browser and desktop notification service. Turn the setting off to revoke the optional permission. Rotation works without notifications.
+
 ## Privacy and security
 
 Tab Rotator does not intentionally send data to external services, inject content scripts, or access page contents. It has no host permissions or runtime dependencies.
@@ -55,6 +60,8 @@ Tab Rotator does not intentionally send data to external services, inject conten
 | `alarms` | Schedule rotations using Chromium's alarm API. |
 | `storage` | Save preferences locally and keep window-specific state in session storage. |
 | `tabs` | Read tab titles for selection. This permission also exposes URL metadata, though the extension does not read or store URLs. |
+
+| `notifications` (optional) | Display local status messages; requested only when enabled. |
 
 Incognito access is disabled. Chromium may display a browsing-history permission warning for `tabs`.
 

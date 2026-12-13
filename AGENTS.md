@@ -11,6 +11,7 @@ Read [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](S
 - `manifest.json`: Manifest V3, permissions, extension entry points, and browser-scoped shortcut.
 - `background.js`: service worker, alarm scheduling, per-window session state, message handling, and shortcut lifecycle.
 - `rotation.js`: pure tab-selection and rotation logic.
+- `notifications.js`: optional local status notifications with best-effort dismissal; failures must not affect rotation.
 - `shortcut.js`: read the browser-managed toggle binding and open native shortcut settings.
 - `popup.html`, `popup.js`, `popup.css`: settings UI, status, and installed version.
 - `tests/`: regression tests using the native Node.js test runner.
@@ -32,7 +33,7 @@ Target Brave and Chromium 120+; Linux, NixOS and niri are the primary environmen
 
 ## Security and privacy
 
-Follow SECURITY.md and least privilege. The baseline permissions are `alarms`, `storage`, and `tabs`; the latter exposes tab metadata and must be used only as needed. No host permissions, content scripts, incognito access, telemetry, remote code, external network requests or page-content access. Do not read or store URLs, cookies, or credentials. Do not introduce new permissions or relax these constraints without explicit maintainer approval and a documented rationale.
+Follow SECURITY.md and least privilege. The baseline permissions are `alarms`, `storage`, and `tabs`; the latter exposes tab metadata and must be used only as needed. The maintainer approved `notifications` as an optional permission only; request it through an explicit user gesture and revoke it when disabled. No host permissions, content scripts, incognito access, telemetry, remote code, external network requests or page-content access. Do not read or store URLs, cookies, or credentials. Do not introduce new permissions or relax these constraints without explicit maintainer approval and a documented rationale.
 
 Validate messages and inputs, render untrusted titles with textContent, and preserve isolation and serialized state changes. Never commit secrets or personal browser data. Keep GitHub Actions permissions minimal and third-party actions pinned to immutable commit SHAs.
 
@@ -46,6 +47,8 @@ Validate messages and inputs, render untrusted titles with textContent, and pres
    node --check background.js
    node --check rotation.js
    node --check popup.js
+   node --check shortcut.js
+   node --check notifications.js
    node --test tests/*.test.mjs
    ```
 

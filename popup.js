@@ -1,4 +1,5 @@
 import { getToggleShortcut, openShortcutSettings } from './shortcut.js';
+import { notificationPermission } from './notifications.js';
 const $ = id => document.getElementById(id);
 $('version').textContent = `v${chrome.runtime.getManifest().version}`;
 let windowId, tabs = [], config = null;
@@ -51,6 +52,10 @@ async function initialize() {
     row.append(box, title); $('tabs').append(row);
   }
   syncSelection(); renderStatus();
+  try {
+    $('notifications').checked = await chrome.permissions.contains(notificationPermission);
+    $('notifications').disabled = false;
+  } catch { $('notifications-notice').textContent = 'Notifications are unavailable.'; }
 }
 $('unit').addEventListener('change', () => {
   const unit = Number($('unit').value);
@@ -85,5 +90,21 @@ $('change-shortcut').addEventListener('click', async () => {
   try { await openShortcutSettings(chrome.tabs, windowId); }
   catch { $('shortcut-notice').textContent = 'Open your browser extension shortcut settings manually.'; }
   finally { $('change-shortcut').disabled = false; }
+});
+$('notifications').addEventListener('change', async () => {
+  const checkbox = $('notifications');
+  const enable = checkbox.checked;
+  checkbox.disabled = true;
+  $('notifications-notice').textContent = '';
+  try {
+    // Request directly within the user gesture, before awaiting anything else.
+    if (enable) await chrome.permissions.request(notificationPermission);
+    else await chrome.permissions.remove(notificationPermission);
+    checkbox.checked = await chrome.permissions.contains(notificationPermission);
+    if (enable && !checkbox.checked) $('notifications-notice').textContent = 'Notification permission was not granted.';
+  } catch {
+    checkbox.checked = await chrome.permissions.contains(notificationPermission).catch(() => false);
+    $('notifications-notice').textContent = 'Unable to change notification permission.';
+  } finally { checkbox.disabled = false; }
 });
 initialize().catch(error => { $('status').textContent = 'Unavailable'; $('notice').textContent = error.message; setBusy(true); });

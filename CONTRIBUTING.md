@@ -9,6 +9,8 @@ node --test tests/*.test.mjs
 node --check background.js
 node --check rotation.js
 node --check popup.js
+node --check shortcut.js
+node --check notifications.js
 ```
 
 Load the repository as an unpacked extension in a Chromium-based browser for integration testing.
@@ -49,7 +51,7 @@ Use focused branches such as `feat/per-tab-intervals` and `fix/shortcut-toggle`.
 ## Release checklist
 
 - Run syntax checks and unit tests.
-- Test the popup, shortcut, and two independent windows in a real browser.
+- Test the popup, shortcut, notifications (granted and denied), and two independent windows in a real browser.
 - Verify permissions and review for new network communication.
 - Update the manifest version according to SemVer and document changes in CHANGELOG.md.
 - Package only extension runtime files in the installable ZIP.

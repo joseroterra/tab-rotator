@@ -4,3 +4,4 @@
 footer .version{display:block;margin-top:4px;font-size:11px;font-variant-numeric:tabular-nums}
 
 .shortcut-settings{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}.shortcut-key{display:inline-block;margin-top:7px;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);font-weight:600;font-variant-numeric:tabular-nums}.shortcut-hint{font-size:11px;color:var(--muted);margin:7px 0 0}#shortcut-notice{color:var(--error);font-size:12px;margin:5px 0 0}#shortcut-notice:empty{display:none}
+#notifications-notice{color:var(--error);font-size:12px;margin:5px 0 0}#notifications-notice:empty{display:none}
