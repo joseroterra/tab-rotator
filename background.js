@@ -1,0 +1,119 @@
+import { eligibleTabs, nextTab } from './rotation.js';
+const prefix = 'rotation:';
+const key = id => `${prefix}${id}`;
+let pending = Promise.resolve();
+function serial(task) {
+  const result = pending.then(task);
+  pending = result.catch(error => console.error('Tab Rotator:', error));
+  return result;
+}
+async function read(id) {
+  return (await chrome.storage.session.get(key(id)))[key(id)] || null;
+}
+async function write(id, config) {
+  await chrome.storage.session.set({ [key(id)]: config });
+}
+async function remove(id) {
+  await chrome.alarms.clear(key(id));
+  await chrome.storage.session.remove(key(id));
+}
+async function schedule(id, seconds) {
+  await chrome.alarms.create(key(id), { delayInMinutes: seconds / 60, periodInMinutes: seconds / 60 });
+}
+async function handle(message) {
+  const id = message.windowId;
+  if (!Number.isInteger(id) || id < 0) throw new Error('Invalid window.');
+  const window = await chrome.windows.get(id);
+  if (window.type !== 'normal' || window.incognito) throw new Error('Unsupported window.');
+  if (message.type === 'get') return await read(id);
+  if (message.type === 'pause') {
+    const config = await read(id);
+    if (config) await write(id, { ...config, enabled: false });
+    await chrome.alarms.clear(key(id));
+    return await read(id);
+  }
+  if (message.type !== 'start') throw new Error('Unknown command.');
+  const seconds = Number(message.seconds);
+  if (!Number.isInteger(seconds) || seconds < 30 || seconds > 86400) {
+    throw new Error('Use an interval from 30 seconds to 24 hours.');
+  }
+  const tabs = await chrome.tabs.query({ windowId: id });
+  const requested = new Set(Array.isArray(message.tabIds) ? message.tabIds : []);
+  const config = { enabled: true, seconds, allTabs: message.allTabs === true,
+    tabIds: tabs.filter(tab => requested.has(tab.id)).map(tab => tab.id) };
+  if (eligibleTabs(tabs, config).length < 2) throw new Error('Select at least two tabs.');
+  const previous = await read(id);
+  await write(id, config);
+  try { await schedule(id, seconds); }
+  catch (error) {
+    if (previous) await write(id, previous); else await remove(id);
+    throw error;
+  }
+  await chrome.storage.local.set({ seconds, allTabs: config.allTabs });
+  return config;
+}
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (sender.id !== chrome.runtime.id || !message || !['get','start','pause'].includes(message.type)) return false;
+  serial(() => handle(message)).then(config => respond({ ok: true, config }),
+    error => respond({ ok: false, error: error.message || String(error) }));
+  return true;
+});
+// Commands are browser-scoped, not global OS shortcuts. Use the tab supplied
+// with the event rather than whichever window happens to be focused later.
+chrome.commands.onCommand.addListener((command, tab) => {
+  if (command !== 'toggle-rotation' || !Number.isInteger(tab?.windowId) || tab.windowId < 0) return;
+  const id = tab.windowId;
+  serial(async () => {
+    const window = await chrome.windows.get(id);
+    if (window.type !== 'normal' || window.incognito) return;
+    const config = await read(id);
+    if (config?.enabled) {
+      await handle({ type: 'pause', windowId: id });
+      return;
+    }
+    if (config) {
+      await handle({ type: 'start', windowId: id, seconds: config.seconds,
+        allTabs: config.allTabs, tabIds: config.tabIds });
+      return;
+    }
+    // First use mirrors the popup's initial selection: all current tabs.
+    const preferences = await chrome.storage.local.get({ seconds: 300, allTabs: false });
+    const tabs = await chrome.tabs.query({ windowId: id });
+    await handle({ type: 'start', windowId: id, seconds: preferences.seconds,
+      allTabs: preferences.allTabs, tabIds: tabs.map(tab => tab.id) });
+  });
+});
+chrome.alarms.onAlarm.addListener(alarm => {
+  if (!alarm.name.startsWith(prefix)) return;
+  serial(async () => {
+    const id = Number(alarm.name.slice(prefix.length));
+    const config = await read(id);
+    if (!config?.enabled) { await chrome.alarms.clear(alarm.name); return; }
+    try { await chrome.windows.get(id); }
+    catch { await remove(id); return; }
+    const tabs = await chrome.tabs.query({ windowId: id });
+    const next = nextTab(tabs, config);
+    if (next !== null) {
+      // Activating a tab does not focus its parent window.
+      // Verify again that a moved tab still belongs to the chosen window.
+      const target = await chrome.tabs.get(next).catch(() => null);
+      if (target?.windowId === id) await chrome.tabs.update(next, { active: true });
+    }
+  });
+});
+chrome.windows.onRemoved.addListener(id => { serial(() => remove(id)); });
+// Reconcile timers when the service worker is restarted; session IDs must not
+// be reused across browser restarts. Session storage is cleared on restart.
+serial(async () => {
+  const stored = await chrome.storage.session.get(null);
+  const alarms = await chrome.alarms.getAll();
+  for (const alarm of alarms) {
+    if (alarm.name.startsWith(prefix) && !stored[alarm.name]?.enabled) await chrome.alarms.clear(alarm.name);
+  }
+  for (const [name, config] of Object.entries(stored)) {
+    if (!name.startsWith(prefix) || !config.enabled) continue;
+    const id = Number(name.slice(prefix.length));
+    try { await chrome.windows.get(id); } catch { await remove(id); continue; }
+    if (!alarms.some(alarm => alarm.name === name)) await schedule(id, config.seconds);
+  }
+});

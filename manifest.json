@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Rotator",
+  "version": "1.1.1",
+  "description": "Rotate selected tabs in a specific browser window, locally and without changing window focus.",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "alarms",
+    "storage",
+    "tabs"
+  ],
+  "incognito": "not_allowed",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Tab Rotator",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "toggle-rotation": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y"
+      },
+      "description": "Start or pause tab rotation in the current window"
+    }
+  }
+}

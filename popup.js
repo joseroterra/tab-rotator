@@ -1,0 +1,78 @@
+const $ = id => document.getElementById(id);
+$('version').textContent = `v${chrome.runtime.getManifest().version}`;
+let windowId, tabs = [], config = null;
+const form = $('settings');
+const checkboxes = () => [...$('tabs').querySelectorAll('input')];
+function setBusy(busy) {
+  $('start').disabled = busy;
+  $('pause').disabled = busy || !config?.enabled;
+}
+function syncSelection() {
+  for (const box of checkboxes()) box.disabled = $('all').checked;
+  $('toggle').disabled = $('all').checked;
+  $('toggle').textContent = checkboxes().every(box => box.checked) ? 'Deselect all' : 'Select all';
+}
+function renderStatus() {
+  $('status').textContent = config?.enabled ? 'Running' : config ? 'Paused' : 'Stopped';
+  $('status').classList.toggle('running', Boolean(config?.enabled));
+  $('start').textContent = config?.enabled ? 'Apply changes' : config ? 'Resume rotation' : 'Start rotation';
+  setBusy(false);
+}
+async function send(type, extra = {}) {
+  const result = await chrome.runtime.sendMessage({ type, windowId, ...extra });
+  if (!result?.ok) throw new Error(result?.error || 'Unable to contact Tab Rotator.');
+  return result.config;
+}
+async function initialize() {
+  setBusy(true);
+  const current = await chrome.windows.getCurrent();
+  windowId = current.id;
+  tabs = (await chrome.tabs.query({ windowId })).sort((a,b) => a.index - b.index);
+  config = await send('get');
+  const preferences = await chrome.storage.local.get({ seconds: 300, allTabs: false });
+  const seconds = config?.seconds ?? preferences.seconds;
+  $('unit').value = seconds % 60 === 0 ? '60' : '1';
+  $('interval').value = seconds / Number($('unit').value);
+  $('interval').min = 30 / Number($('unit').value);
+  $('interval').max = 86400 / Number($('unit').value);
+  $('all').checked = config?.allTabs ?? preferences.allTabs;
+  for (const tab of tabs) {
+    const row = document.createElement('label'); row.className = 'tab';
+    const box = document.createElement('input'); box.type = 'checkbox'; box.value = tab.id;
+    box.checked = !config || config.allTabs || config.tabIds.includes(tab.id);
+    box.addEventListener('change', syncSelection);
+    const title = document.createElement('span');
+    title.textContent = `${tab.index + 1}. ${tab.title || 'Untitled tab'}`;
+    title.title = title.textContent;
+    row.append(box, title); $('tabs').append(row);
+  }
+  syncSelection(); renderStatus();
+}
+$('unit').addEventListener('change', () => {
+  const unit = Number($('unit').value);
+  $('interval').min = 30 / unit; $('interval').max = 86400 / unit;
+});
+$('all').addEventListener('change', syncSelection);
+$('toggle').addEventListener('click', () => {
+  const select = !checkboxes().every(box => box.checked);
+  for (const box of checkboxes()) box.checked = select;
+  syncSelection();
+});
+form.addEventListener('submit', async event => {
+  event.preventDefault(); $('notice').textContent = ''; setBusy(true);
+  try {
+    const raw = Number($('interval').value) * Number($('unit').value);
+    const seconds = Math.round(raw);
+    if (Math.abs(raw - seconds) > 0.00001) throw new Error('Use a whole number of seconds.');
+    config = await send('start', { seconds, allTabs: $('all').checked,
+      tabIds: checkboxes().filter(box => box.checked).map(box => Number(box.value)) });
+  } catch (error) { $('notice').textContent = error.message; }
+  finally { renderStatus(); }
+});
+$('pause').addEventListener('click', async () => {
+  $('notice').textContent = ''; setBusy(true);
+  try { config = await send('pause'); }
+  catch (error) { $('notice').textContent = error.message; }
+  finally { renderStatus(); }
+});
+initialize().catch(error => { $('status').textContent = 'Unavailable'; $('notice').textContent = error.message; setBusy(true); });
