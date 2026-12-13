@@ -1,6 +1,6 @@
 <p align="center"><img src="icons/icon-128.png" width="128" height="128" alt="Tab Rotator Midnight mascot"></p>
 
-# Tab Rotator — Midnight Edition
+# Tab Rotator - Midnight Edition
 
 A lightweight, local-first Chromium extension that automatically cycles through selected tabs in a browser window.
 
