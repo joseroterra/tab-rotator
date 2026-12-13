@@ -14,6 +14,7 @@ Read [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](S
 - `notifications.js`: optional local status notifications with best-effort dismissal; failures must not affect rotation.
 - `shortcut.js`: read the browser-managed toggle binding and open native shortcut settings.
 - `popup.html`, `popup.js`, `popup.css`: settings UI, Midnight appearance, status, and installed version.
+- `countdown.js`: read the actual per-window alarm and format its remaining time; never schedule rotation from the popup.
 - `theme.js`: normalize and apply the System, Dark or Light preference.
 - `icons/`: local mascot PNGs and separate optimized toolbar icons; preserve the approved Midnight identity.
 - `tests/`: regression tests using the native Node.js test runner.
@@ -54,6 +55,7 @@ Validate messages and inputs, render untrusted titles with textContent, and pres
    node --check shortcut.js
    node --check notifications.js
    node --check theme.js
+   node --check countdown.js
    node --test tests/*.test.mjs
    python3 scripts/package.py
    ```

@@ -10,6 +10,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - Automated packaging, checksum generation and tag-triggered GitHub release workflow.
 
+## [1.4.0] - 2026-12-12
+
+### Added
+
+- Live per-window countdown synchronized with the browser's scheduled rotation alarm, displayed next to Rotation interval.
+- Countdown state and formatting regression tests.
+
 ## [1.3.1] - 2026-12-12
 
 ### Changed

@@ -5,7 +5,13 @@
 <header><img class="mascot" src="icons/icon-128.png" width="42" height="42" alt=""><div class="brand"><h1>Tab Rotator</h1><p>Midnight Edition</p></div><span id="status" role="status">Loading…</span></header>
 <p class="hint">Settings apply only to this browser window.</p>
 <form id="settings">
-  <label for="interval" class="heading">Rotation interval</label>
+  <div class="section interval-heading">
+    <label for="interval" class="heading">Rotation interval</label>
+    <span id="countdown" class="countdown" role="timer" aria-label="Time until next scheduled rotation" title="Time until next scheduled rotation">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span id="countdown-value">--:--</span>
+    </span>
+  </div>
   <div class="interval"><input type="number" id="interval" min="0.5" max="1440" step="any" required value="5"><select id="unit" aria-label="Interval unit"><option value="60">Minutes</option><option value="1">Seconds</option></select></div>
   <div class="section"><span class="heading">Tabs</span><button type="button" id="toggle" class="link">Deselect all</button></div>
   <label class="option"><input type="checkbox" id="all"> Include all tabs, including new tabs</label>

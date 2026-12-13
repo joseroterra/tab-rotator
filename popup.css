@@ -63,3 +63,7 @@ input.switch:disabled { opacity: .5; cursor: default; }
 .shortcut-hint { font-size: 11px; color: var(--muted); margin: 5px 0 0; }
 footer { text-align: center; margin-top: 12px; }
 footer .version { display: block; margin-top: 4px; font-size: 11px; font-variant-numeric: tabular-nums; }
+
+.countdown { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.countdown.running { color: var(--link); }
+.countdown.paused { color: var(--paused); }

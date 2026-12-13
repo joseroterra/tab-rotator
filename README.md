@@ -4,7 +4,7 @@
 
 A lightweight, local-first Chromium extension that automatically cycles through selected tabs in a browser window.
 
-**Version 1.3.1 · Manifest V3 · Zero runtime dependencies**
+**Version 1.4.0 · Manifest V3 · Zero runtime dependencies**
 
 Built for dashboards, monitoring screens, and everyday browsing. Rotate tabs without simulating keystrokes or stealing window focus.
 
@@ -24,7 +24,7 @@ The appearance preference is saved locally per browser profile. Running is green
 
 ## Features
 
-- Set a rotation interval from 30 seconds to 24 hours.
+- Set a rotation interval from 30 seconds to 24 hours, with a live countdown to the next scheduled rotation.
 - Choose specific tabs or include all tabs, including newly opened tabs.
 - Start, pause, and resume rotation with a customizable keyboard shortcut.
 - Manage rotations independently in each window and browser profile.
@@ -35,7 +35,7 @@ The appearance preference is saved locally per browser profile. Running is green
 
 ## Installation
 
-Use the installable ZIP from [Releases](https://github.com/joseroterra/tab-rotator/releases) when a published release is available. Extract it to a permanent directory and load the inner `tab-rotator` folder. Alternatively, clone the repository as described below. The current v1.3.1 package has passed automated checks and the maintainer approved its visual appearance; full browser validation and the official GitHub release remain pending.
+Use the installable ZIP from [Releases](https://github.com/joseroterra/tab-rotator/releases) when a published release is available. Extract it to a permanent directory and load the inner `tab-rotator` folder. Alternatively, clone the repository as described below. The maintainer tested v1.3.1 in Brave; v1.4.0 adds the countdown and is pending real-browser validation and official release.
 
 Requires a Chromium-based browser version 120 or later. Designed for Brave on Linux (including NixOS and niri); other Chromium browsers have not been exhaustively tested.
 
@@ -64,6 +64,10 @@ Install the extension in each browser profile where you want to use it. Keep the
 The popup displays the currently assigned shortcut (or Not assigned). Click **Change** to open the browser's native shortcut settings. You can also customize the shortcut at `brave://extensions/shortcuts` (Chrome: `chrome://extensions/shortcuts`). It is browser-scoped by default, not a global OS shortcut. If the key combination conflicts with another binding, choose an available one.
 
 On first shortcut use, all currently open tabs are selected using the saved default interval and inclusion mode (five minutes by default). Subsequent toggles retain the window's selection and interval. Applying settings or resuming starts a new interval.
+
+## Rotation countdown
+
+The timer to the right of **Rotation interval** displays the remaining time until the actual per-window Chromium alarm. It refreshes once per second while the popup is open, uses MM:SS (HH:MM:SS for intervals of an hour or more), and shows --:-- while stopped or paused. Reopening the popup does not restart rotation. Applying settings or resuming starts a fresh interval. The display stays at 00:00 if the browser delays a due alarm; it does not predict a new deadline. The countdown does not require additional permissions.
 
 ## Status notifications
 

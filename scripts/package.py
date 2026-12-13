@@ -14,7 +14,7 @@ if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
 
 files = {
     'manifest.json', 'background.js', 'rotation.js', 'notifications.js',
-    'shortcut.js', 'theme.js', 'popup.html', 'popup.js', 'popup.css',
+    'shortcut.js', 'theme.js', 'countdown.js', 'popup.html', 'popup.js', 'popup.css',
     *manifest['icons'].values(), *manifest['action']['default_icon'].values(),
 }
 for name in files:

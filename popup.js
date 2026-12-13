@@ -1,15 +1,46 @@
+import { readWindowTiming, formatCountdown } from './countdown.js';
 import { applyTheme } from './theme.js';
 import { getToggleShortcut, openShortcutSettings } from './shortcut.js';
 import { notificationPermission } from './notifications.js';
 const $ = id => document.getElementById(id);
 $('version').textContent = `v${chrome.runtime.getManifest().version}`;
 let windowId, tabs = [], config = null;
+let busy = true, generation = 0, refreshing = false, countdownTimer;
 const form = $('settings');
 const checkboxes = () => [...$('tabs').querySelectorAll('input')];
-function setBusy(busy) {
-  $('start').disabled = busy;
-  $('pause').disabled = busy || !config?.enabled;
+function setBusy(value) {
+  busy = value;
+  if (value) generation += 1;
+  $('start').disabled = value;
+  $('pause').disabled = value || !config?.enabled;
 }
+
+function renderCountdown(scheduledTime = null) {
+  const timer = $('countdown');
+  const value = config?.enabled ? formatCountdown(scheduledTime) : '--:--';
+  $('countdown-value').textContent = value;
+  timer.classList.toggle('running', Boolean(config?.enabled));
+  timer.classList.toggle('paused', Boolean(config && !config.enabled));
+  timer.setAttribute('aria-label', config?.enabled
+    ? 'Time until next scheduled rotation: ' + value
+    : config ? 'Rotation paused' : 'Rotation stopped');
+}
+
+async function refreshCountdown() {
+  if (busy || refreshing || !Number.isInteger(windowId)) return;
+  refreshing = true;
+  const revision = generation;
+  try {
+    const timing = await readWindowTiming(chrome, windowId);
+    if (busy || revision !== generation) return;
+    config = timing.config;
+    renderStatus();
+    renderCountdown(timing.scheduledTime);
+  } catch {
+    if (!busy && revision === generation) renderCountdown();
+  } finally { refreshing = false; }
+}
+
 function syncSelection() {
   for (const box of checkboxes()) box.disabled = $('all').checked;
   $('toggle').disabled = $('all').checked;
@@ -74,6 +105,8 @@ async function initialize() {
     row.append(box, title); $('tabs').append(row);
   }
   syncSelection(); renderStatus();
+  await refreshCountdown();
+  countdownTimer = setInterval(refreshCountdown, 1000);
   try {
     $('notifications').checked = await chrome.permissions.contains(notificationPermission);
     $('notifications').disabled = false;
@@ -98,13 +131,13 @@ form.addEventListener('submit', async event => {
     config = await send('start', { seconds, allTabs: $('all').checked,
       tabIds: checkboxes().filter(box => box.checked).map(box => Number(box.value)) });
   } catch (error) { $('notice').textContent = error.message; }
-  finally { renderStatus(); }
+  finally { renderStatus(); renderCountdown(); void refreshCountdown(); }
 });
 $('pause').addEventListener('click', async () => {
   $('notice').textContent = ''; setBusy(true);
   try { config = await send('pause'); }
   catch (error) { $('notice').textContent = error.message; }
-  finally { renderStatus(); }
+  finally { renderStatus(); renderCountdown(); void refreshCountdown(); }
 });
 $('change-shortcut').addEventListener('click', async () => {
   $('shortcut-notice').textContent = '';
@@ -129,4 +162,5 @@ $('notifications').addEventListener('change', async () => {
     $('notifications-notice').textContent = 'Unable to change notification permission.';
   } finally { checkbox.disabled = false; }
 });
+window.addEventListener('pagehide', () => clearInterval(countdownTimer), { once: true });
 initialize().catch(error => { $('status').textContent = 'Unavailable'; $('notice').textContent = error.message; setBusy(true); });
